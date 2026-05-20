@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Car or Goat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "DM Mono", monospace;
+        background: #f5f4f0;
+        color: #1a1a1a;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 3rem 1rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 480px;
+      }
+
+      h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 2.5rem;
+      }
+
+      .stage {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin-bottom: 2rem;
+      }
+
+      .door {
+        width: 110px;
+        height: 150px;
+        border: 1.5px solid #ccc;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        background: #ebebeb;
+        color: #666;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          transform 0.1s;
+        font-family: "DM Mono", monospace;
+      }
+
+      .door:hover:not(:disabled) {
+        background: #fff;
+        border-color: #999;
+        transform: translateY(-2px);
+      }
+
+      .door:disabled {
+        cursor: default;
+      }
+      .door .door-num {
+        font-size: 11px;
+        color: #999;
+      }
+      .door .door-icon {
+        font-size: 38px;
+        line-height: 1;
+      }
+
+      .door.selected {
+        border-color: #3b82f6;
+        background: #eff6ff;
+      }
+      .door.opened {
+        border-color: #ddd;
+        background: #f9f9f9;
+      }
+      .door.winner {
+        border-color: #22c55e;
+        background: #f0fdf4;
+      }
+      .door.loser {
+        border-color: #ef4444;
+        background: #fef2f2;
+      }
+
+      .msg {
+        font-size: 14px;
+        text-align: center;
+        min-height: 22px;
+        margin-bottom: 1rem;
+        color: #1a1a1a;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 2.5rem;
+        min-height: 40px;
+      }
+
+      button.btn {
+        padding: 8px 22px;
+        border: 1px solid #ccc;
+        background: transparent;
+        color: #1a1a1a;
+        cursor: pointer;
+        font-size: 13px;
+        font-family: "DM Mono", monospace;
+        border-radius: 8px;
+        transition: background 0.1s;
+      }
+
+      button.btn:hover {
+        background: #ebebeb;
+      }
+      button.btn.primary {
+        background: #fff;
+        border-color: #999;
+        font-weight: 500;
+      }
+
+      .scores {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .score-card {
+        background: #ebebeb;
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+
+      .score-label {
+        font-size: 11px;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+      }
+
+      .score-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        margin-bottom: 4px;
+        color: #555;
+      }
+
+      .score-row span:last-child {
+        font-weight: 500;
+        color: #1a1a1a;
+      }
+
+      .win-rate {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #d5d5d5;
+        font-size: 12px;
+        color: #999;
+      }
+
+      .bar {
+        height: 3px;
+        background: #d5d5d5;
+        border-radius: 2px;
+        margin-top: 4px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        background: #555;
+        border-radius: 2px;
+        transition: width 0.4s;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #1a1a1a;
+          color: #f0f0f0;
+        }
+        .door {
+          background: #2a2a2a;
+          border-color: #444;
+          color: #aaa;
+        }
+        .door:hover:not(:disabled) {
+          background: #333;
+          border-color: #666;
+        }
+        .door.selected {
+          border-color: #3b82f6;
+          background: #1e3a5f;
+        }
+        .door.opened {
+          border-color: #333;
+          background: #222;
+        }
+        .door.winner {
+          border-color: #22c55e;
+          background: #14291c;
+        }
+        .door.loser {
+          border-color: #ef4444;
+          background: #2d1515;
+        }
+        .msg {
+          color: #f0f0f0;
+        }
+        button.btn {
+          color: #f0f0f0;
+          border-color: #444;
+        }
+        button.btn:hover {
+          background: #2a2a2a;
+        }
+        button.btn.primary {
+          background: #2a2a2a;
+          border-color: #666;
+        }
+        .score-card {
+          background: #2a2a2a;
+        }
+        .score-row {
+          color: #aaa;
+        }
+        .score-row span:last-child {
+          color: #f0f0f0;
+        }
+        .win-rate {
+          border-top-color: #444;
+          color: #666;
+        }
+        .bar {
+          background: #444;
+        }
+        .bar-fill {
+          background: #aaa;
+        }
+        .door-num {
+          color: #666 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Car or Goat</h1>
+      <p class="subtitle">
+        Pick a door. The host reveals a goat. Stay or switch?
+      </p>
+
+      <div class="stage">
+        <button class="door" onclick="pickCard(0)" id="d0">
+          <span class="door-num">1</span><span class="door-icon">?</span>
+        </button>
+        <button class="door" onclick="pickCard(1)" id="d1">
+          <span class="door-num">2</span><span class="door-icon">?</span>
+        </button>
+        <button class="door" onclick="pickCard(2)" id="d2">
+          <span class="door-num">3</span><span class="door-icon">?</span>
+        </button>
+      </div>
+
+      <p class="msg" id="msg">Choose a door.</p>
+      <div class="actions" id="actions"></div>
+
+      <div class="scores">
+        <div class="score-card">
+          <div class="score-label">Stayed</div>
+          <div class="score-row">
+            <span>Wins</span><span id="stayWins">0</span>
+          </div>
+          <div class="score-row">
+            <span>Losses</span><span id="stayLosses">0</span>
+          </div>
+          <div class="win-rate">
+            Win rate
+            <div class="bar">
+              <div class="bar-fill" id="stayBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="score-card">
+          <div class="score-label">Switched</div>
+          <div class="score-row">
+            <span>Wins</span><span id="switchWins">0</span>
+          </div>
+          <div class="score-row">
+            <span>Losses</span><span id="switchLosses">0</span>
+          </div>
+          <div class="win-rate">
+            Win rate
+            <div class="bar">
+              <div class="bar-fill" id="switchBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let prizes = [],
+        playerChoice = null,
+        openedCard = null,
+        gameStage = 0;
+      let stats = {
+        stayWins: 0,
+        stayLosses: 0,
+        switchWins: 0,
+        switchLosses: 0,
+      };
+
+      startGame();
+
+      function startGame() {
+        prizes = ["goat", "goat", "car"].sort(() => Math.random() - 0.5);
+        playerChoice = openedCard = null;
+        gameStage = 0;
+        setMsg("Choose a door.");
+        setActions("");
+        [0, 1, 2].forEach((i) => {
+          const d = door(i);
+          d.querySelector(".door-icon").textContent = "?";
+          d.disabled = false;
+          d.className = "door";
+        });
+      }
+
+      function pickCard(i) {
+        if (gameStage !== 0) return;
+        playerChoice = i;
+        for (let j = 0; j < 3; j++) {
+          if (j !== playerChoice && prizes[j] === "goat") {
+            openedCard = j;
+            break;
+          }
+        }
+        door(playerChoice).classList.add("selected");
+        door(openedCard).querySelector(".door-icon").textContent = "🐐";
+        door(openedCard).classList.add("opened");
+        door(openedCard).disabled = true;
+        setMsg("Stay with your door or switch?");
+        setActions(
+          `<button class="btn primary" onclick="finalChoice(false)">Stay</button><button class="btn" onclick="finalChoice(true)">Switch</button>`,
+        );
+        gameStage = 1;
+      }
+
+      function finalChoice(switched) {
+        if (switched) {
+          for (let i = 0; i < 3; i++) {
+            if (i !== playerChoice && i !== openedCard) {
+              playerChoice = i;
+              break;
+            }
+          }
+        }
+        revealAll();
+        const won = prizes[playerChoice] === "car";
+        const key = (switched ? "switch" : "stay") + (won ? "Wins" : "Losses");
+        stats[key]++;
+        updateScores();
+        setMsg(won ? "🚗 You found the car!" : "🐐 Just a goat this time.");
+        setActions(
+          `<button class="btn" onclick="startGame()">Play again</button>`,
+        );
+      }
+
+      function revealAll() {
+        [0, 1, 2].forEach((i) => {
+          const d = door(i);
+          d.disabled = true;
+          d.querySelector(".door-icon").textContent =
+            prizes[i] === "car" ? "🚗" : "🐐";
+          if (i === playerChoice)
+            d.classList.add(prizes[i] === "car" ? "winner" : "loser");
+        });
+      }
+
+      function updateScores() {
+        ["stayWins", "stayLosses", "switchWins", "switchLosses"].forEach(
+          (k) => {
+            document.getElementById(k).textContent = stats[k];
+          },
+        );
+        const stayTotal = stats.stayWins + stats.stayLosses;
+        const switchTotal = stats.switchWins + stats.switchLosses;
+        document.getElementById("stayBar").style.width = stayTotal
+          ? Math.round((stats.stayWins / stayTotal) * 100) + "%"
+          : "0%";
+        document.getElementById("switchBar").style.width = switchTotal
+          ? Math.round((stats.switchWins / switchTotal) * 100) + "%"
+          : "0%";
+      }
+
+      function door(i) {
+        return document.getElementById("d" + i);
+      }
+      function setMsg(t) {
+        document.getElementById("msg").textContent = t;
+      }
+      function setActions(h) {
+        document.getElementById("actions").innerHTML = h;
+      }
+    </script>
+  </body>
+</html>
